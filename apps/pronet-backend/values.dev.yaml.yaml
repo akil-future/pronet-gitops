@@ -1,0 +1,20 @@
+image:
+  repository: nextera/pronet-backend
+  tag: "v0.123"               # <-- CI writes new tag here
+
+replicaCount: 1
+
+env:
+  - name: SPRING_PROFILES_ACTIVE
+    value: "dev"
+  - name: DB_URL
+    value: "jdbc:postgresql://pronet-pg.dev.svc.cluster.local:5432/ProNet"
+
+ingress:
+  enabled: true
+  hosts:
+    - host: api.dev.example.com
+      paths: ["/"]
+  tls:
+    - hosts: ["api.dev.example.com"]
+      secretName: api-dev-tls

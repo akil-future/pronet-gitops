@@ -1,0 +1,80 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: dev-infra
+  namespace: argocd
+spec:
+  project: default
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  source:
+    repoURL: https://github.com/YOUR_ORG/gitops-repo.git
+    targetRevision: main
+    path: argo-cd/apps       # we’ll include multiple child apps below
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+---
+# ingress-nginx (remote chart)
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: dev-ingress-nginx
+  namespace: argocd
+spec:
+  project: default
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ingress-nginx
+  source:
+    repoURL: https://kubernetes.github.io/ingress-nginx
+    chart: ingress-nginx
+    targetRevision: 4.11.2
+    helm:
+      valueFiles:
+        - $values/infra/ingress-nginx/values-dev.yaml
+    # mount values from THIS repo:
+    valueFiles:
+      - ../../infra/ingress-nginx/values-dev.yaml   # ArgoCD 'values' ref if using multiple sources
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+---
+# cert-manager (CRDs true)
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: dev-cert-manager
+  namespace: argocd
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: cert-manager }
+  source:
+    repoURL: https://charts.jetstack.io
+    chart: cert-manager
+    targetRevision: v1.15.3
+    helm:
+      values: |
+        installCRDs: true
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+---
+# external-dns (configure with Azure DNS creds/identity)
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: dev-external-dns
+  namespace: argocd
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: external-dns }
+  source:
+    repoURL: https://kubernetes-sigs.github.io/external-dns/
+    chart: external-dns
+    targetRevision: 1.15.0
+    helm:
+      valueFiles:
+        - $values/infra/external-dns/values-dev.yaml
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }

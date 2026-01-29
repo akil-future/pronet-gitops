@@ -1,0 +1,37 @@
+# Backend (local chart from this repo)
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: dev-pronet-backend
+  namespace: argocd
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: pronet }
+  source:
+    repoURL: https://github.com/YOUR_ORG/gitops-repo.git
+    targetRevision: main
+    path: apps/pronet-backend
+    helm:
+      valueFiles:
+        - values-dev.yaml
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+---
+# Frontend (local chart)
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: dev-pronet-frontend
+  namespace: argocd
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: pronet }
+  source:
+    repoURL: https://github.com/YOUR_ORG/gitops-repo.git
+    targetRevision: main
+    path: apps/pronet-frontend
+    helm:
+      valueFiles:
+        - values-dev.yaml
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }

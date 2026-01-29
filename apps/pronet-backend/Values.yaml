@@ -1,0 +1,42 @@
+replicaCount: 2
+
+image:
+  repository: nextera/pronet-backend  # e.g. mydockerhubuser/pronet-backend or myacr.azurecr.io/pronet-backend
+  tag: ""                            # leave blank; env files set it
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []                 # e.g. [{ name: acr-pull }]
+
+service:
+  type: ClusterIP
+  port: 8080
+
+ingress:
+  enabled: false                     # env files turn on + set host/TLS if you use cert-manager
+  className: nginx
+  hosts: []                          # e.g. [{ host: api.dev.example.com, paths: ["/"] }]
+  tls: []                            # e.g. [{ hosts: ["api.dev.example.com"], secretName: api-tls }]
+
+resources:
+  requests:
+    cpu: "250m"
+    memory: "512Mi"
+  limits:
+    cpu: "1"
+    memory: "1024Mi"
+
+env:
+  - name: SPRING_PROFILES_ACTIVE
+    value: "prod"
+  - name: DB_URL
+    value: ""                        # set per env
+  - name: DB_USER
+    valueFrom:
+      secretKeyRef:
+        name: pronet-db-credentials
+        key: username
+  - name: DB_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: pronet-db-credentials
+        key: password
